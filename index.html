@@ -61,6 +61,7 @@
   .winning .label{display:block;font-size:.85rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px}
   .prize{font-weight:800}
   .prize.none{color:var(--muted);font-weight:600}
+  .pending-badge{display:inline-block;font-weight:800;color:var(--gold-ink);background:#fdf0d3;border:1px solid #f0d48a;border-radius:999px;padding:3px 12px;font-size:.9rem;margin:0 0 12px}
   .load-error{color:#b3371c;background:#fdeee7;border:1px solid #f2c4b8;border-radius:12px;padding:12px 14px;text-align:center}
   .stats-grid{display:grid;grid-template-columns:1fr;gap:16px}
   @media(min-width:560px){.stats-grid{grid-template-columns:1fr 1fr}}
@@ -314,15 +315,31 @@ document.getElementById("generateBtn").addEventListener("click", () => {
 
 /* ---------- Histórico público de jugadas ---------- */
 /*
-  El histórico vive en historico.json (mismo repo, público) y lo actualiza Muse
-  tras cada sorteo jugado. Esquema por sorteo:
-  { fecha, bote_eur, coste_eur, resultado: { numeros, estrellas },
+  El histórico vive en historico.json (mismo repo, público) y lo actualiza Muse:
+  al jugarse un sorteo se añade como pendiente (ya pagado) y tras el sorteo se
+  completa con el resultado. Esquema por sorteo:
+  { fecha, bote_eur, coste_eur, estado: "pendiente" (solo si aún no se ha
+    celebrado), resultado: { numeros, estrellas } (solo revisados),
     combinaciones: [{ numeros, estrellas, aciertos_numeros,
                       aciertos_estrellas, premio_eur }] }
+  Las pendientes no llevan resultado ni aciertos ni premio todavía.
 */
 
 function asNumberList(value) {
   return Array.isArray(value) ? value.map(Number).filter((n) => Number.isFinite(n)) : [];
+}
+
+function isPendingDraw(draw) {
+  const result = draw.resultado || {};
+  const hasResult = asNumberList(result.numeros).length === 5 &&
+                    asNumberList(result.estrellas).length === 2;
+  return draw.estado === "pendiente" || !hasResult;
+}
+
+function drawCost(draw) {
+  const cost = Number(draw.coste_eur);
+  const combos = Array.isArray(draw.combinaciones) ? draw.combinaciones.length : 0;
+  return Number.isFinite(cost) ? cost : combos * 2.50;
 }
 
 function renderPublicHistory(sorteos) {
@@ -330,18 +347,17 @@ function renderPublicHistory(sorteos) {
   const draws = (Array.isArray(sorteos) ? sorteos.slice() : [])
     .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
 
-  const spent = draws.reduce((sum, draw) => {
-    const cost = Number(draw.coste_eur);
-    const combos = Array.isArray(draw.combinaciones) ? draw.combinaciones.length : 0;
-    return sum + (Number.isFinite(cost) ? cost : combos * 2.50);
-  }, 0);
-  const won = draws.reduce((sum, draw) =>
+  // Gastado incluye las pendientes pagadas; ganado y balance, solo revisados.
+  const spent = draws.reduce((sum, draw) => sum + drawCost(draw), 0);
+  const reviewed = draws.filter((draw) => !isPendingDraw(draw));
+  const spentReviewed = reviewed.reduce((sum, draw) => sum + drawCost(draw), 0);
+  const won = reviewed.reduce((sum, draw) =>
     sum + (Array.isArray(draw.combinaciones) ? draw.combinaciones : [])
       .reduce((s, combo) => s + (Number(combo.premio_eur) || 0), 0), 0);
 
   document.getElementById("sumSpent").textContent = formatMoney(spent);
   document.getElementById("sumWon").textContent = formatMoney(won);
-  document.getElementById("sumBalance").textContent = formatMoney(won - spent);
+  document.getElementById("sumBalance").textContent = formatMoney(won - spentReviewed);
   document.getElementById("sumDraws").textContent = String(draws.length);
 
   if (draws.length === 0) {
@@ -356,13 +372,17 @@ function renderPublicHistory(sorteos) {
       stars: asNumberList(result.estrellas)
     };
     const hasResult = winning.numbers.length === 5 && winning.stars.length === 2;
+    const pending = isPendingDraw(draw);
     const jackpot = Number(draw.bote_eur);
     const cost = Number(draw.coste_eur);
     const meta = [];
     if (Number.isFinite(jackpot) && jackpot > 0) meta.push("Bote: " + formatMoney(jackpot));
     if (Number.isFinite(cost)) meta.push("Coste: " + formatMoney(cost));
 
-    const winningHtml = hasResult
+    const badgeHtml = pending
+      ? '<p><span class="pending-badge">Pagada · pendiente del sorteo</span></p>'
+      : "";
+    const winningHtml = (!pending && hasResult)
       ? '<div class="winning"><span class="label">Combinación ganadora</span>' +
           ballsHtml(winning, winning) + "</div>"
       : "";
@@ -371,6 +391,9 @@ function renderPublicHistory(sorteos) {
     const combosHtml = combos.map((combo) => {
       const numbers = asNumberList(combo.numeros);
       const stars = asNumberList(combo.estrellas);
+      if (pending) {
+        return '<div class="play">' + ballsHtml({ numbers, stars }, null) + "</div>";
+      }
       let hitNumbers = Number(combo.aciertos_numeros);
       let hitStars = Number(combo.aciertos_estrellas);
       if (!Number.isFinite(hitNumbers) && hasResult) {
@@ -395,6 +418,7 @@ function renderPublicHistory(sorteos) {
     return '<div class="draw">' +
       "<h3>Sorteo del " + formatDate(String(draw.fecha)) + "</h3>" +
       (meta.length ? '<p class="meta">' + meta.join(" · ") + "</p>" : "") +
+      badgeHtml +
       winningHtml +
       combosHtml +
     "</div>";

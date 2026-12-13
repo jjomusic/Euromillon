@@ -1,3 +1,1 @@
-{
-  "sorteos": []
-}
+{"sorteos":[{"bote_eur":17000000,"combinaciones":[{"estrellas":[2,6],"numeros":[12,13,17,31,45]}],"coste_eur":2.5,"estado":"pendiente","fecha":"2026-12-15"}]}
