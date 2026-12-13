@@ -1,8 +1,8 @@
 # Euromillón con cabeza
 
-App web personal, en un solo archivo (`index.html`, sin dependencias), para generar
-combinaciones de Euromillones con estadísticas históricas y llevar el historial
-de jugadas.
+App web personal, sin dependencias (`index.html` + `historico.json`), para generar
+combinaciones de Euromillones con estadísticas históricas y mostrar el histórico
+público de jugadas. Publicada en https://jjomusic.github.io/Euromillon/
 
 ## Qué hace
 
@@ -15,21 +15,26 @@ de jugadas.
     los números de cumpleaños, secuencias largas, poca variedad de decenas).
 - Cada combinación se puede **copiar** y tiene un botón para jugarla en la web
   oficial de [Loterías y Apuestas](https://www.loteriasyapuestas.es/es/jugar/euromillones).
-- **Historial**: guarda las combinaciones jugadas por fecha de sorteo (martes y
-  viernes), con coste (2,50 €), estrategia y marca de pagada. Al introducir la
-  combinación ganadora y el premio, calcula los aciertos y la categoría de cada
-  jugada, y muestra el resumen: gastado, ganado, balance y sorteos jugados.
-- Los datos se guardan en el `localStorage` del navegador (clave
-  `euromillon-jugadas`): no hay servidor ni cuenta, y el historial vive en el
-  dispositivo donde se usa la app.
+- **Estadísticas históricas**: números y estrellas calientes y fríos.
+- **Histórico de jugadas** (solo lectura): carga `historico.json` y muestra el
+  resumen (gastado, ganado, balance y sorteos jugados) y cada sorteo con su
+  bote, la combinación ganadora, las combinaciones jugadas con los aciertos
+  resaltados, la categoría y el premio.
+
+## Flujo de juego
+
+Solo se juega cuando el bote llega a **30 millones de euros**. Muse vigila el
+bote antes de cada sorteo (martes y viernes); si llega a esa cifra, genera dos
+combinaciones y se las pasa a Juanjo, que las juega y paga en la web oficial.
+Tras el sorteo, Muse comprueba el resultado oficial, le avisa y actualiza
+`historico.json` en este repositorio, que es público.
 
 ## Cómo publicarla con GitHub Pages
 
 1. En el repositorio, ve a **Settings → Pages**.
 2. En *Build and deployment*, elige **Deploy from a branch**.
 3. Selecciona la rama **main** y la carpeta **/root**, y guarda.
-4. En un minuto la app estará en
-   `https://jjomusic.github.io/euromillon-con-cabeza/`.
+4. En un minuto la app estará en `https://jjomusic.github.io/Euromillon/`.
 
 ## Aviso
 

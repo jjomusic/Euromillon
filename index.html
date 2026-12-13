@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Euromillón con cabeza</title>
-<meta name="description" content="Generador de combinaciones de Euromillones con estadísticas históricas e historial de jugadas.">
+<meta name="description" content="Generador de combinaciones de Euromillones con estadísticas históricas e histórico público de jugadas.">
 <style>
   :root{
     --bg:#fff8ec; --card:#ffffff; --ink:#2b2118; --muted:#7a6a58;
@@ -43,12 +43,6 @@
   .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
   .actions a{display:inline-block;text-decoration:none;border-radius:12px;padding:11px 18px;font-weight:700;background:var(--accent);color:#fff}
   .actions a:hover{background:var(--accent-dark)}
-  .save-row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:18px}
-  .save-row .field{flex:1;min-width:170px}
-  label.field-label{display:block;font-size:.88rem;font-weight:700;color:var(--muted);margin-bottom:5px}
-  input[type="date"],input[type="number"]{font:inherit;padding:10px;border:2px solid var(--line);border-radius:10px;background:#fff;width:100%}
-  .notice{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--mint);color:var(--mint-ink);font-weight:600;display:none}
-  .notice.show{display:block}
   .summary{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
   @media(min-width:560px){.summary{grid-template-columns:repeat(4,1fr)}}
   .stat{background:#fffdf7;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
@@ -61,15 +55,13 @@
   .play .meta{color:var(--muted);font-size:.9rem;width:100%}
   .play .right{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
   .category{font-weight:800;color:var(--mint-ink);background:var(--mint);border-radius:999px;padding:3px 12px}
-  .switch{display:inline-flex;gap:7px;align-items:center;font-weight:700;cursor:pointer}
-  .switch input{width:20px;height:20px;accent-color:var(--hit)}
-  .danger{background:#fff;border-color:#f2c4b8;color:#b3371c}
-  .result-form{background:#fff8ec;border:1px solid var(--line);border-radius:12px;padding:14px;margin:6px 0 14px}
-  .result-form .nums{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:10px}
-  .result-form input[type="number"]{padding:8px 4px;text-align:center}
-  .result-form .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
-  .result-form .row .field{flex:1;min-width:150px}
   .empty{color:var(--muted);text-align:center;padding:14px 0}
+  .draw .meta{color:var(--muted);font-size:.92rem;margin:0 0 12px}
+  .winning{margin:0 0 14px}
+  .winning .label{display:block;font-size:.85rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px}
+  .prize{font-weight:800}
+  .prize.none{color:var(--muted);font-weight:600}
+  .load-error{color:#b3371c;background:#fdeee7;border:1px solid #f2c4b8;border-radius:12px;padding:12px 14px;text-align:center}
   .stats-grid{display:grid;grid-template-columns:1fr;gap:16px}
   @media(min-width:560px){.stats-grid{grid-template-columns:1fr 1fr}}
   .stats-grid h3{margin:0 0 8px;font-size:1rem}
@@ -84,7 +76,7 @@
 <div class="wrap">
   <header>
     <h1><span class="star">★</span> Euromillón con cabeza</h1>
-    <p>Dos combinaciones con estadísticas históricas, y tu historial de jugadas.</p>
+    <p>Dos combinaciones con estadísticas históricas e histórico público de jugadas. Solo se juega cuando el bote llega a 30 millones.</p>
   </header>
 
   <section aria-labelledby="gen-title">
@@ -96,14 +88,6 @@
     </div>
     <button class="primary" id="generateBtn" type="button">Generar 2 combinaciones</button>
     <div id="generated"></div>
-    <div class="save-row" id="saveRow" hidden>
-      <div class="field">
-        <label class="field-label" for="drawDate">Fecha del sorteo</label>
-        <input type="date" id="drawDate">
-      </div>
-      <button class="secondary" id="saveBtn" type="button">Guardar como jugadas</button>
-    </div>
-    <div class="notice" id="notice" role="status"></div>
   </section>
 
   <section aria-labelledby="stats-title">
@@ -130,14 +114,14 @@
   </section>
 
   <section aria-labelledby="history-title">
-    <h2 id="history-title">Historial de jugadas</h2>
+    <h2 id="history-title">Histórico de jugadas</h2>
     <div class="summary">
-      <div class="stat"><b id="sumSpent">0,00 €</b><span>Gastado (pagadas)</span></div>
+      <div class="stat"><b id="sumSpent">0,00 €</b><span>Gastado</span></div>
       <div class="stat"><b id="sumWon">0,00 €</b><span>Ganado en premios</span></div>
       <div class="stat"><b id="sumBalance">0,00 €</b><span>Balance</span></div>
       <div class="stat"><b id="sumDraws">0</b><span>Sorteos jugados</span></div>
     </div>
-    <div id="history"></div>
+    <div id="history"><p class="empty">Cargando histórico…</p></div>
   </section>
 
   <footer>
@@ -183,8 +167,6 @@ const COLD_NUMBERS = [22, 33, 46, 18, 40, 43, 32];
 const HOT_STARS = [2, 3, 6, 12, 8];
 const COLD_STARS = [1, 4];
 
-const STORAGE_KEY = "euromillon-jugadas";
-const BET_COST = 2.50;
 const PLAY_URL = "https://www.loteriasyapuestas.es/es/jugar/euromillones";
 const STRATEGY_LABELS = { calientes: "Calientes", frios: "Fríos", equilibrada: "Equilibrada" };
 
@@ -273,17 +255,6 @@ function formatDate(iso) {
   return date.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 }
 
-function nextDrawDate() {
-  const date = new Date();
-  date.setHours(0, 0, 0, 0);
-  // Sorteos martes (2) y viernes (5). Si hoy es día de sorteo, hoy mismo.
-  while (date.getDay() !== 2 && date.getDay() !== 5) {
-    date.setDate(date.getDate() + 1);
-  }
-  const pad = (v) => String(v).padStart(2, "0");
-  return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate());
-}
-
 function combinationText(combo) {
   return combo.numbers.join(" · ") + " ⭐ " + combo.stars.join(" · ");
 }
@@ -296,13 +267,6 @@ function ballsHtml(combo, winning) {
   const stars = combo.stars.map((s) =>
     '<span class="ball small star' + (winStars.has(s) ? " hit" : "") + '">★' + s + "</span>").join("");
   return '<div class="balls">' + numbers + stars + "</div>";
-}
-
-function showNotice(text) {
-  const notice = document.getElementById("notice");
-  notice.textContent = text;
-  notice.classList.add("show");
-  window.setTimeout(() => notice.classList.remove("show"), 3500);
 }
 
 async function copyText(text, button) {
@@ -319,26 +283,6 @@ async function copyText(text, button) {
   const original = button.textContent;
   button.textContent = "¡Copiada!";
   window.setTimeout(() => { button.textContent = original; }, 1600);
-}
-
-/* ---------- Almacenamiento ---------- */
-
-function loadData() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { jugadas: [], resultados: {} };
-    const data = JSON.parse(raw);
-    return {
-      jugadas: Array.isArray(data.jugadas) ? data.jugadas : [],
-      resultados: data.resultados && typeof data.resultados === "object" ? data.resultados : {}
-    };
-  } catch (e) {
-    return { jugadas: [], resultados: {} };
-  }
-}
-
-function saveData(data) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
 /* ---------- Generador (interfaz) ---------- */
@@ -360,7 +304,6 @@ function renderGenerated() {
       copyText(combinationText(currentCombinations[Number(button.dataset.copy)]), button);
     });
   });
-  document.getElementById("saveRow").hidden = currentCombinations.length === 0;
 }
 
 document.getElementById("generateBtn").addEventListener("click", () => {
@@ -369,134 +312,105 @@ document.getElementById("generateBtn").addEventListener("click", () => {
   renderGenerated();
 });
 
-document.getElementById("saveBtn").addEventListener("click", () => {
-  const drawDate = document.getElementById("drawDate").value || nextDrawDate();
-  const data = loadData();
-  currentCombinations.forEach((combo) => {
-    data.jugadas.push({
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
-      fechaSorteo: drawDate,
-      numeros: combo.numbers,
-      estrellas: combo.stars,
-      estrategia: currentStrategy,
-      pagada: false,
-      coste: BET_COST
-    });
-  });
-  saveData(data);
-  renderHistory();
-  showNotice("Guardadas como jugadas para el sorteo del " + formatDate(drawDate) + ".");
-});
+/* ---------- Histórico público de jugadas ---------- */
+/*
+  El histórico vive en historico.json (mismo repo, público) y lo actualiza Muse
+  tras cada sorteo jugado. Esquema por sorteo:
+  { fecha, bote_eur, coste_eur, resultado: { numeros, estrellas },
+    combinaciones: [{ numeros, estrellas, aciertos_numeros,
+                      aciertos_estrellas, premio_eur }] }
+*/
 
-/* ---------- Historial ---------- */
+function asNumberList(value) {
+  return Array.isArray(value) ? value.map(Number).filter((n) => Number.isFinite(n)) : [];
+}
 
-function renderHistory() {
-  const data = loadData();
+function renderPublicHistory(sorteos) {
   const history = document.getElementById("history");
+  const draws = (Array.isArray(sorteos) ? sorteos.slice() : [])
+    .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
 
-  const spent = data.jugadas.filter((j) => j.pagada).reduce((sum, j) => sum + (j.coste || BET_COST), 0);
-  const won = Object.values(data.resultados).reduce((sum, r) => sum + (Number(r.premio) || 0), 0);
-  const drawDates = [...new Set(data.jugadas.map((j) => j.fechaSorteo))].sort().reverse();
+  const spent = draws.reduce((sum, draw) => {
+    const cost = Number(draw.coste_eur);
+    const combos = Array.isArray(draw.combinaciones) ? draw.combinaciones.length : 0;
+    return sum + (Number.isFinite(cost) ? cost : combos * 2.50);
+  }, 0);
+  const won = draws.reduce((sum, draw) =>
+    sum + (Array.isArray(draw.combinaciones) ? draw.combinaciones : [])
+      .reduce((s, combo) => s + (Number(combo.premio_eur) || 0), 0), 0);
 
   document.getElementById("sumSpent").textContent = formatMoney(spent);
   document.getElementById("sumWon").textContent = formatMoney(won);
   document.getElementById("sumBalance").textContent = formatMoney(won - spent);
-  document.getElementById("sumDraws").textContent = String(drawDates.length);
+  document.getElementById("sumDraws").textContent = String(draws.length);
 
-  if (data.jugadas.length === 0) {
-    history.innerHTML = '<p class="empty">Todavía no hay combinaciones guardadas. Genera dos y pulsa «Guardar como jugadas».</p>';
+  if (draws.length === 0) {
+    history.innerHTML = '<p class="empty">Todavía no hay jugadas: solo se juega cuando el bote llega a 30 millones.</p>';
     return;
   }
 
-  history.innerHTML = drawDates.map((date) => {
-    const plays = data.jugadas.filter((j) => j.fechaSorteo === date);
-    const result = data.resultados[date];
-    const winning = result ? { numbers: result.numeros, stars: result.estrellas } : null;
+  history.innerHTML = draws.map((draw) => {
+    const result = draw.resultado || {};
+    const winning = {
+      numbers: asNumberList(result.numeros),
+      stars: asNumberList(result.estrellas)
+    };
+    const hasResult = winning.numbers.length === 5 && winning.stars.length === 2;
+    const jackpot = Number(draw.bote_eur);
+    const cost = Number(draw.coste_eur);
+    const meta = [];
+    if (Number.isFinite(jackpot) && jackpot > 0) meta.push("Bote: " + formatMoney(jackpot));
+    if (Number.isFinite(cost)) meta.push("Coste: " + formatMoney(cost));
 
-    const playsHtml = plays.map((play) => {
-      let category = "";
-      if (winning) {
-        const hitNumbers = play.numeros.filter((n) => winning.numbers.includes(n)).length;
-        const hitStars = play.estrellas.filter((s) => winning.stars.includes(s)).length;
-        category = '<span class="category">' + hitNumbers + " + " + hitStars + "</span>";
+    const winningHtml = hasResult
+      ? '<div class="winning"><span class="label">Combinación ganadora</span>' +
+          ballsHtml(winning, winning) + "</div>"
+      : "";
+
+    const combos = Array.isArray(draw.combinaciones) ? draw.combinaciones : [];
+    const combosHtml = combos.map((combo) => {
+      const numbers = asNumberList(combo.numeros);
+      const stars = asNumberList(combo.estrellas);
+      let hitNumbers = Number(combo.aciertos_numeros);
+      let hitStars = Number(combo.aciertos_estrellas);
+      if (!Number.isFinite(hitNumbers) && hasResult) {
+        hitNumbers = numbers.filter((n) => winning.numbers.includes(n)).length;
       }
+      if (!Number.isFinite(hitStars) && hasResult) {
+        hitStars = stars.filter((s) => winning.stars.includes(s)).length;
+      }
+      const category = (Number.isFinite(hitNumbers) && Number.isFinite(hitStars))
+        ? '<span class="category">' + hitNumbers + " + " + hitStars + "</span>"
+        : "";
+      const prize = Number(combo.premio_eur) || 0;
+      const prizeHtml = prize > 0
+        ? '<span class="prize">Premio: ' + formatMoney(prize) + "</span>"
+        : '<span class="prize none">Sin premio</span>';
       return '<div class="play">' +
-        ballsHtml({ numbers: play.numeros, stars: play.estrellas }, winning) +
-        '<div class="right">' + category +
-          '<label class="switch"><input type="checkbox" data-paid="' + play.id + '"' + (play.pagada ? " checked" : "") + "> Pagada</label>" +
-          '<button type="button" class="danger small" data-delete="' + play.id + '">Borrar</button>' +
-        "</div>" +
-        '<div class="meta">Estrategia: ' + (STRATEGY_LABELS[play.estrategia] || play.estrategia) +
-          " · Coste: " + formatMoney(play.coste || BET_COST) + "</div>" +
+        ballsHtml({ numbers, stars }, hasResult ? winning : null) +
+        '<div class="right">' + category + prizeHtml + "</div>" +
       "</div>";
     }).join("");
 
-    const winNums = result ? result.numeros : ["", "", "", "", ""];
-    const winStars = result ? result.estrellas : ["", ""];
-    const numberInputs = winNums.map((v, i) =>
-      '<input type="number" min="1" max="50" inputmode="numeric" aria-label="Número ganador ' + (i + 1) + '" data-win-num="' + date + '" value="' + v + '">').join("");
-    const starInputs = winStars.map((v, i) =>
-      '<input type="number" min="1" max="12" inputmode="numeric" aria-label="Estrella ganadora ' + (i + 1) + '" data-win-star="' + date + '" value="' + v + '">').join("");
-
     return '<div class="draw">' +
-      "<h3>Sorteo del " + formatDate(date) + "</h3>" +
-      playsHtml +
-      '<div class="result-form">' +
-        '<label class="field-label">Combinación ganadora (5 números + 2 estrellas)</label>' +
-        '<div class="nums">' + numberInputs + starInputs + "</div>" +
-        '<div class="row">' +
-          '<div class="field"><label class="field-label" for="prize-' + date + '">Premio (€)</label>' +
-          '<input type="number" min="0" step="0.01" inputmode="decimal" id="prize-' + date + '" value="' + (result ? result.premio : "") + '"></div>' +
-          '<button type="button" class="secondary small" data-save-result="' + date + '">Guardar resultado</button>' +
-        "</div>" +
-      "</div>" +
+      "<h3>Sorteo del " + formatDate(String(draw.fecha)) + "</h3>" +
+      (meta.length ? '<p class="meta">' + meta.join(" · ") + "</p>" : "") +
+      winningHtml +
+      combosHtml +
     "</div>";
   }).join("");
+}
 
-  history.querySelectorAll("[data-paid]").forEach((checkbox) => {
-    checkbox.addEventListener("change", () => {
-      const fresh = loadData();
-      const play = fresh.jugadas.find((j) => j.id === checkbox.dataset.paid);
-      if (play) {
-        play.pagada = checkbox.checked;
-        saveData(fresh);
-        renderHistory();
-      }
-    });
-  });
-
-  history.querySelectorAll("[data-delete]").forEach((button) => {
-    button.addEventListener("click", () => {
-      if (!window.confirm("¿Borrar esta combinación del historial?")) return;
-      const fresh = loadData();
-      fresh.jugadas = fresh.jugadas.filter((j) => j.id !== button.dataset.delete);
-      saveData(fresh);
-      renderHistory();
-    });
-  });
-
-  history.querySelectorAll("[data-save-result]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const date = button.dataset.saveResult;
-      const numbers = [...history.querySelectorAll('[data-win-num="' + date + '"]')].map((i) => Number(i.value));
-      const stars = [...history.querySelectorAll('[data-win-star="' + date + '"]')].map((i) => Number(i.value));
-      const prize = Number(document.getElementById("prize-" + date).value) || 0;
-      const validNumbers = numbers.length === 5 && numbers.every((n) => n >= 1 && n <= 50) && new Set(numbers).size === 5;
-      const validStars = stars.length === 2 && stars.every((s) => s >= 1 && s <= 12) && new Set(stars).size === 2;
-      if (!validNumbers || !validStars) {
-        window.alert("Revisa la combinación ganadora: 5 números distintos del 1 al 50 y 2 estrellas distintas del 1 al 12.");
-        return;
-      }
-      const fresh = loadData();
-      fresh.resultados[date] = {
-        numeros: numbers.slice().sort((a, b) => a - b),
-        estrellas: stars.slice().sort((a, b) => a - b),
-        premio: prize
-      };
-      saveData(fresh);
-      renderHistory();
-    });
-  });
+async function loadPublicHistory() {
+  const history = document.getElementById("history");
+  try {
+    const response = await fetch("historico.json?v=" + Date.now(), { cache: "no-store" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
+    renderPublicHistory(data && data.sorteos);
+  } catch (e) {
+    history.innerHTML = '<p class="load-error">No se ha podido cargar el histórico ahora mismo. Prueba a recargar la página.</p>';
+  }
 }
 
 /* ---------- Estadísticas ---------- */
@@ -513,8 +427,7 @@ document.getElementById("coldStars").innerHTML = chipsHtml(COLD_STARS, STAR_FREQ
 
 /* ---------- Arranque ---------- */
 
-document.getElementById("drawDate").value = nextDrawDate();
-renderHistory();
+loadPublicHistory();
 </script>
 </body>
 </html>
