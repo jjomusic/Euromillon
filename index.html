@@ -5,122 +5,346 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Euromillón con cabeza</title>
 <meta name="description" content="Generador de combinaciones de Euromillones con estadísticas históricas e histórico público de jugadas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#fff8ec; --card:#ffffff; --ink:#2b2118; --muted:#7a6a58;
-    --accent:#e4572e; --accent-dark:#c7431f; --mint:#dff3e4; --mint-ink:#1d6b3c;
-    --gold:#f6b73c; --gold-ink:#7a4d00; --line:#f0e2cc; --hit:#2e9e5b;
-    --shadow:0 6px 24px rgba(120,72,20,.10); --radius:18px;
+    --bg:#F4F6FC;
+    --card:#FFFFFF;
+    --ink:#17233F;
+    --muted:#475569;
+    --border:#DDE5F2;
+    --primary:#1E40AF;
+    --secondary:#3B82F6;
+    --green:#059669;
+    --green-bg:#D9F5E5;
+    --gold:#F59E0B;
+    --gold-ink:#7C4A03;
+    --gold-bg:#FEF3C7;
+    --lavender:#E9E4FF;
+    --mint:#D9F5E5;
+    --hit:#059669;
+    --danger:#B91C1C;
+    --radius:20px;
+    --shadow:0 10px 30px rgba(23,35,63,.08), 0 2px 8px rgba(23,35,63,.05);
   }
-  *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
-  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 40px}
-  header{text-align:center;padding:18px 0 6px}
-  header h1{margin:0;font-size:2rem;letter-spacing:-.02em}
-  header h1 .star{color:var(--gold)}
-  header p{margin:6px 0 0;color:var(--muted)}
-  section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-top:20px}
-  h2{margin:0 0 14px;font-size:1.25rem}
-  .strategies{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-  .strategies label{flex:1;min-width:100px}
-  .strategies input{position:absolute;opacity:0;pointer-events:none}
-  .strategies span{display:block;text-align:center;padding:10px 6px;border:2px solid var(--line);border-radius:12px;cursor:pointer;font-weight:600;background:#fffdf7}
-  .strategies input:checked+span{border-color:var(--accent);background:#fdeee7;color:var(--accent-dark)}
-  .strategies input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
-  button{font:inherit;cursor:pointer;border-radius:12px;border:2px solid transparent;padding:11px 18px;font-weight:700}
-  .primary{background:var(--accent);color:#fff;width:100%;font-size:1.05rem}
-  .primary:hover{background:var(--accent-dark)}
-  .secondary{background:var(--mint);color:var(--mint-ink);border-color:#bfe6cc}
-  .ghost{background:#fff;border-color:var(--line);color:var(--ink)}
-  .small{padding:8px 12px;font-size:.92rem}
-  .combo{border:2px dashed var(--line);border-radius:14px;padding:16px;margin-top:14px;background:#fffdf7}
-  .combo h3{margin:0 0 10px;font-size:1rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    font-size:16px;line-height:1.5;color:var(--ink);
+    background:
+      radial-gradient(720px 420px at 88% -80px, rgba(233,228,255,.85), transparent 62%),
+      radial-gradient(820px 520px at -10% 14%, rgba(217,245,229,.8), transparent 60%),
+      radial-gradient(640px 460px at 110% 80%, rgba(219,234,254,.7), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    min-height:100vh;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:20px 16px 56px}
+  a{color:var(--primary)}
+  :focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+  button{font:inherit;cursor:pointer}
+  .num{font-variant-numeric:tabular-nums}
+
+  header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 4px 22px}
+  .logo{
+    width:52px;height:52px;border-radius:16px;flex:0 0 auto;display:grid;place-items:center;
+    background:linear-gradient(145deg,#FBBF24,var(--gold));
+    box-shadow:0 8px 22px rgba(245,158,11,.35), inset 0 1px 0 rgba(255,255,255,.6);
+  }
+  .logo svg{width:30px;height:30px}
+  header.top h1{font-size:clamp(1.5rem,5vw,2rem);font-weight:800;letter-spacing:-.01em;line-height:1.1}
+  header.top p{color:var(--muted)}
+  .top .badge{
+    margin-left:auto;border:1px solid var(--border);border-radius:999px;
+    padding:8px 14px;font-size:.875rem;font-weight:600;color:var(--muted);
+    background:rgba(255,255,255,.75);
+  }
+  .badge strong{color:var(--gold-ink)}
+
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:24px;margin-bottom:20px;
+  }
+  .card h2{font-size:1.25rem;font-weight:700;margin-bottom:6px}
+  .card .sub{color:var(--muted);margin-bottom:18px}
+
+  .jackpot{text-align:center;padding:32px 24px 28px;position:relative;overflow:hidden}
+  .jackpot::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(460px 220px at 50% -60px, rgba(245,158,11,.16), transparent 70%);
+  }
+  .jackpot .label{text-transform:uppercase;letter-spacing:.18em;font-size:.8rem;font-weight:700;color:var(--gold-ink);position:relative}
+  .jackpot .amount{
+    font-weight:800;font-size:clamp(2.6rem,10vw,4.4rem);line-height:1.05;
+    color:var(--primary);margin:6px 0 2px;position:relative;
+  }
+  .jackpot .amount .cur{color:var(--gold)}
+  .jackpot .when{color:var(--muted);margin-bottom:22px;position:relative}
+  .progress-track{height:14px;border-radius:999px;background:#E8EDF7;border:1px solid var(--border);overflow:hidden;text-align:left;position:relative}
+  .progress-fill{
+    height:100%;width:57%;border-radius:999px;
+    background:linear-gradient(90deg,var(--secondary),var(--gold));
+  }
+  .progress-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:.95rem;color:var(--muted);position:relative}
+  .progress-meta strong{color:var(--ink)}
+  .status{
+    display:inline-flex;align-items:center;gap:9px;margin-top:18px;padding:10px 18px;border-radius:999px;font-weight:700;
+    color:#065F46;background:var(--mint);border:1px solid #A7E8C5;position:relative;
+  }
+  .status .dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(5,150,105,.18)}
+
+  .strategies{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+  .strategy{
+    min-height:44px;text-align:left;color:var(--ink);
+    background:#F8FAFF;border:1px solid var(--border);border-radius:14px;padding:12px 14px;
+    transition:border-color .18s ease, background .18s ease, transform .18s ease;
+  }
+  .strategy:hover{background:var(--lavender)}
+  .strategy:active{transform:scale(.985)}
+  .strategy[aria-pressed="true"]{
+    border-color:var(--gold);background:var(--gold-bg);
+    box-shadow:0 0 0 1px var(--gold), 0 8px 20px rgba(245,158,11,.18);
+  }
+  .strategy .name{font-weight:700;display:block}
+  .strategy .desc{color:var(--muted);font-size:.9rem;display:block;margin-top:2px}
+
+  .combo{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    background:#F8FAFF;border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;
+  }
+  .combo .tag{
+    font-weight:700;font-size:.85rem;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.12em;min-width:86px;
+  }
   .balls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .ball{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0,#ffe9d6 45%,#f7c489 100%);border:2px solid #eaa15e;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.1rem}
-  .ball.star{background:radial-gradient(circle at 32% 28%,#fffbe8 0,#ffe9a8 45%,var(--gold) 100%);border-color:#d99a1f;color:var(--gold-ink);border-radius:14px}
-  .ball.hit{background:radial-gradient(circle at 32% 28%,#eafff1 0,#b9ecc9 50%,#63c98a 100%);border-color:var(--hit);color:#0d4d27}
-  .ball.small{width:38px;height:38px;font-size:1rem}
-  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-  .actions a{display:inline-block;text-decoration:none;border-radius:12px;padding:11px 18px;font-weight:700;background:var(--accent);color:#fff}
-  .actions a:hover{background:var(--accent-dark)}
-  .summary{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
-  @media(min-width:560px){.summary{grid-template-columns:repeat(4,1fr)}}
-  .stat{background:#fffdf7;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
-  .stat b{display:block;font-size:1.2rem}
-  .stat span{color:var(--muted);font-size:.85rem}
-  .draw{border-top:2px solid var(--line);padding:16px 0 4px;margin-top:16px}
-  .draw:first-of-type{border-top:none;margin-top:0;padding-top:0}
-  .draw h3{margin:0 0 10px}
-  .play{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fffdf7}
-  .play .meta{color:var(--muted);font-size:.9rem;width:100%}
-  .play .right{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-  .category{font-weight:800;color:var(--mint-ink);background:var(--mint);border-radius:999px;padding:3px 12px}
-  .empty{color:var(--muted);text-align:center;padding:14px 0}
-  .draw .meta{color:var(--muted);font-size:.92rem;margin:0 0 12px}
-  .winning{margin:0 0 14px}
-  .winning .label{display:block;font-size:.85rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px}
+  .ball{
+    width:46px;height:46px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+    font-weight:700;font-size:1.05rem;color:#fff;
+    background:radial-gradient(circle at 32% 28%, #93C5FD 0%, var(--secondary) 42%, var(--primary) 100%);
+    box-shadow:inset 0 -6px 12px rgba(23,35,63,.35), inset 0 3px 6px rgba(255,255,255,.4), 0 8px 16px rgba(30,64,175,.28);
+  }
+  .ball.star{
+    color:var(--gold-ink);position:relative;
+    background:radial-gradient(circle at 32% 28%, #FDE68A 0%, #FBBF24 48%, var(--gold) 100%);
+    box-shadow:inset 0 -6px 12px rgba(124,74,3,.35), inset 0 3px 6px rgba(255,255,255,.6), 0 8px 16px rgba(245,158,11,.3);
+  }
+  .ball.star svg{position:absolute;inset:0;margin:auto;width:34px;height:34px;opacity:.35}
+  .ball.star span{position:relative}
+  .ball.small{width:40px;height:40px;font-size:.98rem}
+  .ball.small.star svg{width:29px;height:29px}
+  .ball.hit{
+    background:radial-gradient(circle at 32% 28%, #A7F3D0 0%, #34D399 48%, var(--hit) 100%);
+    box-shadow:inset 0 -6px 12px rgba(6,78,59,.4), inset 0 3px 6px rgba(255,255,255,.5), 0 8px 16px rgba(5,150,105,.35);
+  }
+  .ball.star.hit{
+    background:radial-gradient(circle at 32% 28%, #FDE68A 0%, #FBBF24 48%, var(--gold) 100%);
+    box-shadow:0 0 0 3px var(--hit), inset 0 -6px 12px rgba(124,74,3,.35), 0 8px 16px rgba(245,158,11,.3);
+  }
+  .ball.pop{animation:pop .45s cubic-bezier(.22,1.4,.36,1) both}
+  @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+  .plus{color:var(--muted);font-weight:700}
+  .copy-one{
+    margin-left:auto;min-height:44px;padding:9px 16px;border-radius:12px;
+    background:#fff;border:1px solid var(--border);color:var(--primary);font-weight:700;
+  }
+  .copy-one:hover{background:var(--lavender)}
+
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+  .btn{
+    min-height:52px;padding:12px 22px;border-radius:14px;border:1px solid transparent;
+    font-weight:700;font-size:1rem;
+    display:inline-flex;align-items:center;gap:10px;text-decoration:none;
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn svg{width:20px;height:20px;flex:0 0 auto}
+  .btn-gold{
+    background:linear-gradient(145deg,#FBBF24,var(--gold));color:var(--gold-ink);
+    box-shadow:0 10px 24px rgba(245,158,11,.32), inset 0 1px 0 rgba(255,255,255,.55);
+  }
+  .btn-gold:hover{box-shadow:0 12px 30px rgba(245,158,11,.45), inset 0 1px 0 rgba(255,255,255,.55)}
+  .btn-ghost{background:#fff;color:var(--primary);border-color:var(--border)}
+  .btn-ghost:hover{background:var(--lavender)}
+  .copied{color:var(--green);font-weight:700;min-height:1.5em}
+
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .stats-grid h3{font-size:1rem;font-weight:700;margin-bottom:12px}
+  .stat-row{display:grid;grid-template-columns:44px 1fr 82px;align-items:center;gap:10px;margin-bottom:9px}
+  .stat-row .n{
+    width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+    font-weight:700;font-size:.95rem;color:#fff;
+    background:radial-gradient(circle at 32% 28%, #93C5FD 0%, var(--secondary) 45%, var(--primary) 100%);
+  }
+  .stat-row .n.star{color:var(--gold-ink);background:radial-gradient(circle at 32% 28%, #FDE68A 0%, #FBBF24 48%, var(--gold) 100%)}
+  .stat-row .n.cold{background:radial-gradient(circle at 32% 28%, #E2E8F0 0%, #94A3B8 48%, #64748B 100%)}
+  .bar-track{height:10px;border-radius:999px;background:#E8EDF7;overflow:hidden}
+  .bar-fill{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--primary),var(--secondary))}
+  .bar-fill.gold{background:linear-gradient(90deg,var(--gold),#FBBF24)}
+  .bar-fill.cold{background:linear-gradient(90deg,#64748B,#94A3B8)}
+  .stat-row .v{text-align:right;color:var(--muted);font-size:.95rem;white-space:nowrap}
+  .stats-note{color:var(--muted);font-size:.95rem;margin-top:14px}
+
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+  .kpi{background:#F8FAFF;border:1px solid var(--border);border-radius:16px;padding:16px 14px;text-align:center}
+  .kpi .k-label{color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+  .kpi .k-value{font-weight:800;font-size:1.45rem;margin-top:4px}
+  .kpi .k-value.neg{color:var(--danger)}
+  .kpi .k-value.pos{color:var(--green)}
+  .draw{
+    border:1px solid #F5C66B;
+    background:linear-gradient(180deg, rgba(245,158,11,.10), rgba(245,158,11,.03));
+    border-radius:16px;padding:18px;margin-bottom:14px;
+  }
+  .draw.reviewed{border-color:var(--border);background:#F8FAFF}
+  .draw-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .draw-head .date{font-weight:700;font-size:1.05rem}
+  .draw-head .meta{color:var(--muted)}
+  .pill{
+    margin-left:auto;padding:7px 14px;border-radius:999px;font-weight:700;font-size:.9rem;
+    color:var(--gold-ink);background:linear-gradient(145deg,#FBBF24,var(--gold));
+    box-shadow:0 6px 16px rgba(245,158,11,.3);
+  }
+  .winning{margin-bottom:6px}
+  .winning .label{display:block;font-size:.85rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+  .play{
+    display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+    padding:12px 0;border-top:1px solid var(--border);
+  }
+  .play:first-of-type{border-top:none;padding-top:4px}
+  .play .right{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .category{font-weight:800;color:#065F46;background:var(--mint);border:1px solid #A7E8C5;border-radius:999px;padding:3px 12px}
   .prize{font-weight:800}
   .prize.none{color:var(--muted);font-weight:600}
-  .pending-badge{display:inline-block;font-weight:800;color:var(--gold-ink);background:#fdf0d3;border:1px solid #f0d48a;border-radius:999px;padding:3px 12px;font-size:.9rem;margin:0 0 12px}
-  .load-error{color:#b3371c;background:#fdeee7;border:1px solid #f2c4b8;border-radius:12px;padding:12px 14px;text-align:center}
-  .stats-grid{display:grid;grid-template-columns:1fr;gap:16px}
-  @media(min-width:560px){.stats-grid{grid-template-columns:1fr 1fr}}
-  .stats-grid h3{margin:0 0 8px;font-size:1rem}
-  .chips{display:flex;gap:6px;flex-wrap:wrap}
-  .chip{background:#fff3df;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:700}
-  .chip.cold{background:#e3f0fb}
-  .chip small{color:var(--muted);font-weight:600}
-  footer{margin-top:26px;text-align:center;color:var(--muted);font-size:.9rem;padding:0 10px}
+  .empty{color:var(--muted);text-align:center;padding:14px 0}
+  .load-error{color:var(--danger);background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:12px 14px;text-align:center}
+
+  footer{color:var(--muted);text-align:center;padding:10px 18px 0;font-size:.98rem}
+
+  @media (max-width:640px){
+    .strategies{grid-template-columns:1fr}
+    .stats-grid{grid-template-columns:1fr}
+    .kpis{grid-template-columns:1fr 1fr}
+    .combo .tag{min-width:0;width:100%}
+    .ball{width:42px;height:42px}
+    .ball.small{width:38px;height:38px}
+    .top .badge{margin-left:0}
+    .actions .btn{flex:1 1 100%;justify-content:center}
+    .pill{margin-left:0}
+    .copy-one{margin-left:0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+    html{scroll-behavior:auto}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1><span class="star">★</span> Euromillón con cabeza</h1>
-    <p>Dos combinaciones con estadísticas históricas e histórico público de jugadas. Solo se juega cuando el bote llega a 30 millones.</p>
+
+  <header class="top">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#7C4A03" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8z"/></svg>
+    </div>
+    <div>
+      <h1>Euromillón con cabeza</h1>
+      <p>Dos combinaciones, solo cuando hay bote.</p>
+    </div>
+    <div class="badge">Umbral de juego: <strong class="num">30 M€</strong></div>
   </header>
 
-  <section aria-labelledby="gen-title">
-    <h2 id="gen-title">Generador</h2>
-    <div class="strategies" role="radiogroup" aria-label="Estrategia">
-      <label><input type="radio" name="strategy" value="calientes"><span>🔥 Calientes</span></label>
-      <label><input type="radio" name="strategy" value="frios"><span>❄️ Fríos</span></label>
-      <label><input type="radio" name="strategy" value="equilibrada" checked><span>⚖️ Equilibrada</span></label>
+  <section class="card jackpot" aria-labelledby="bote-titulo">
+    <p class="label" id="bote-titulo">Solo se juega con un bote de</p>
+    <p class="amount num"><span id="threshold-amount">30.000.000</span> <span class="cur">€</span></p>
+    <p class="when">o más. Muse vigila el bote cada martes y viernes y te avisa cuando llega a tu umbral.</p>
+    <div class="progress-track" role="img" aria-label="El bote mínimo garantizado es de 17 millones de euros y tu umbral de juego es de 30 millones">
+      <div class="progress-fill"></div>
     </div>
-    <button class="primary" id="generateBtn" type="button">Generar 2 combinaciones</button>
-    <div id="generated"></div>
+    <div class="progress-meta num">
+      <span>Bote mínimo garantizado: <strong>17 M€</strong></span>
+      <span>Tu umbral: <strong>30 M€</strong></span>
+      <span>Bote máximo: <strong>250 M€</strong></span>
+    </div>
+    <p class="status"><span class="dot" aria-hidden="true"></span>Silencio hasta que el bote llegue a 30 millones</p>
   </section>
 
-  <section aria-labelledby="stats-title">
-    <h2 id="stats-title">Estadísticas históricas</h2>
+  <section class="card" aria-labelledby="gen-titulo">
+    <h2 id="gen-titulo">Generador de combinaciones</h2>
+    <p class="sub">Elige estrategia y genera dos combinaciones distintas.</p>
+
+    <div class="strategies" role="group" aria-label="Estrategia de generación">
+      <button type="button" class="strategy" data-strategy="calientes" aria-pressed="false">
+        <span class="name">Calientes</span>
+        <span class="desc">Los que más salen en la historia</span>
+      </button>
+      <button type="button" class="strategy" data-strategy="frios" aria-pressed="false">
+        <span class="name">Fríos</span>
+        <span class="desc">Los que menos han salido</span>
+      </button>
+      <button type="button" class="strategy" data-strategy="equilibrada" aria-pressed="true">
+        <span class="name">Equilibrada</span>
+        <span class="desc">Mezcla sensata, sin patrones típicos</span>
+      </button>
+    </div>
+
+    <div class="combo">
+      <span class="tag">Combinación 1</span>
+      <div class="balls" id="combo-1" aria-live="polite"></div>
+      <button type="button" class="copy-one" data-copy="0">Copiar</button>
+    </div>
+    <div class="combo">
+      <span class="tag">Combinación 2</span>
+      <div class="balls" id="combo-2" aria-live="polite"></div>
+      <button type="button" class="copy-one" data-copy="1">Copiar</button>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-gold" id="btn-generate">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        Generar dos combinaciones
+      </button>
+      <button type="button" class="btn btn-ghost" id="btn-copy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copiar las dos
+      </button>
+      <a class="btn btn-ghost" href="https://www.loteriasyapuestas.es/es/jugar/euromillones" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
+        Jugar en Loterías y Apuestas
+      </a>
+      <span class="copied" id="copied-msg" role="status"></span>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="stats-titulo">
+    <h2 id="stats-titulo">Estadísticas históricas</h2>
+    <p class="sub">Veces que ha salido cada número y estrella en la historia del sorteo.</p>
     <div class="stats-grid">
       <div>
-        <h3>🔥 Números calientes</h3>
-        <div class="chips" id="hotNumbers"></div>
+        <h3>Números calientes</h3>
+        <div id="hot-numbers"></div>
+        <h3 style="margin-top:20px">Estrellas calientes</h3>
+        <div id="hot-stars"></div>
       </div>
       <div>
-        <h3>❄️ Números fríos</h3>
-        <div class="chips" id="coldNumbers"></div>
-      </div>
-      <div>
-        <h3>⭐ Estrellas calientes</h3>
-        <div class="chips" id="hotStars"></div>
-      </div>
-      <div>
-        <h3>⭐ Estrellas frías</h3>
-        <div class="chips" id="coldStars"></div>
+        <h3>Números fríos</h3>
+        <div id="cold-numbers"></div>
+        <h3 style="margin-top:20px">Estrellas frías</h3>
+        <div id="cold-stars"></div>
       </div>
     </div>
-    <p style="color:var(--muted);font-size:.9rem;margin:14px 0 0">Datos de diciembre de 2026: 2.006 sorteos desde 2004 (estrellas desde 2016, cuando pasaron a ser 12).</p>
+    <p class="stats-note">Datos de diciembre de 2026: 2.006 sorteos desde 2004 (estrellas desde 2016, cuando pasaron a ser 12). Sirven para elegir con criterio, no para predecir.</p>
   </section>
 
-  <section aria-labelledby="history-title">
-    <h2 id="history-title">Histórico de jugadas</h2>
-    <div class="summary">
-      <div class="stat"><b id="sumSpent">0,00 €</b><span>Gastado</span></div>
-      <div class="stat"><b id="sumWon">0,00 €</b><span>Ganado en premios</span></div>
-      <div class="stat"><b id="sumBalance">0,00 €</b><span>Balance</span></div>
-      <div class="stat"><b id="sumDraws">0</b><span>Sorteos jugados</span></div>
+  <section class="card" aria-labelledby="hist-titulo">
+    <h2 id="hist-titulo">Histórico de jugadas</h2>
+    <p class="sub">Solo se juega cuando el bote llega a 30 millones.</p>
+    <div class="kpis num">
+      <div class="kpi"><div class="k-label">Gastado</div><div class="k-value" id="sumSpent">0,00 €</div></div>
+      <div class="kpi"><div class="k-label">Ganado</div><div class="k-value" id="sumWon">0,00 €</div></div>
+      <div class="kpi"><div class="k-label">Balance</div><div class="k-value" id="sumBalance">0,00 €</div></div>
+      <div class="kpi"><div class="k-label">Sorteos</div><div class="k-value" id="sumDraws">0</div></div>
     </div>
     <div id="history"><p class="empty">Cargando histórico…</p></div>
   </section>
@@ -128,6 +352,7 @@
   <footer>
     <p>Las estadísticas describen el pasado, no predicen el futuro: cada combinación tiene la misma probabilidad (1 entre 139.838.160 para el bote). Juega solo lo que puedas permitirte.</p>
   </footer>
+
 </div>
 
 <script>
@@ -169,10 +394,12 @@ const HOT_STARS = [2, 3, 6, 12, 8];
 const COLD_STARS = [1, 4];
 
 const PLAY_URL = "https://www.loteriasyapuestas.es/es/jugar/euromillones";
-const STRATEGY_LABELS = { calientes: "Calientes", frios: "Fríos", equilibrada: "Equilibrada" };
 
 let currentCombinations = [];
 let currentStrategy = "equilibrada";
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const STAR_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#7C4A03" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8z"/></svg>';
 
 /* ---------- Generación ponderada ---------- */
 
@@ -253,64 +480,97 @@ function formatMoney(amount) {
 function formatDate(iso) {
   const [y, m, d] = iso.split("-").map(Number);
   const date = new Date(y, m - 1, d);
-  return date.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const text = date.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 function combinationText(combo) {
   return combo.numbers.join(" · ") + " ⭐ " + combo.stars.join(" · ");
 }
 
-function ballsHtml(combo, winning) {
+function ballsHtml(combo, winning, small) {
   const winNumbers = winning ? new Set(winning.numbers) : new Set();
   const winStars = winning ? new Set(winning.stars) : new Set();
+  const size = small ? " small" : "";
   const numbers = combo.numbers.map((n) =>
-    '<span class="ball small' + (winNumbers.has(n) ? " hit" : "") + '">' + n + "</span>").join("");
+    '<span class="ball' + size + (winNumbers.has(n) ? " hit" : "") + '">' + n + "</span>").join("");
   const stars = combo.stars.map((s) =>
-    '<span class="ball small star' + (winStars.has(s) ? " hit" : "") + '">★' + s + "</span>").join("");
-  return '<div class="balls">' + numbers + stars + "</div>";
+    '<span class="ball star' + size + (winStars.has(s) ? " hit" : "") + '">' + STAR_SVG + "<span>" + s + "</span></span>").join("");
+  return '<div class="balls">' + numbers +
+    '<span class="plus" aria-hidden="true">+</span>' + stars + "</div>";
 }
 
-async function copyText(text, button) {
+async function copyText(text, message) {
+  const msg = document.getElementById("copied-msg");
   try {
     await navigator.clipboard.writeText(text);
   } catch (e) {
     const area = document.createElement("textarea");
     area.value = text;
+    area.style.position = "fixed";
+    area.style.opacity = "0";
     document.body.appendChild(area);
     area.select();
-    document.execCommand("copy");
+    try { document.execCommand("copy"); } catch (err) { /* sin portapapeles */ }
     area.remove();
   }
-  const original = button.textContent;
-  button.textContent = "¡Copiada!";
-  window.setTimeout(() => { button.textContent = original; }, 1600);
+  msg.textContent = message;
+  window.setTimeout(() => { msg.textContent = ""; }, 2200);
 }
 
 /* ---------- Generador (interfaz) ---------- */
 
-function renderGenerated() {
-  const container = document.getElementById("generated");
-  container.innerHTML = currentCombinations.map((combo, i) =>
-    '<div class="combo">' +
-      "<h3>Combinación " + (i + 1) + " · " + STRATEGY_LABELS[currentStrategy] + "</h3>" +
-      ballsHtml(combo, null) +
-      '<div class="actions">' +
-        '<button type="button" class="ghost small" data-copy="' + i + '">Copiar</button>' +
-        '<a href="' + PLAY_URL + '" target="_blank" rel="noopener">Jugar en Loterías y Apuestas</a>' +
-      "</div>" +
-    "</div>"
-  ).join("");
-  container.querySelectorAll("[data-copy]").forEach((button) => {
-    button.addEventListener("click", () => {
-      copyText(combinationText(currentCombinations[Number(button.dataset.copy)]), button);
-    });
+function renderCombo(element, combo) {
+  element.innerHTML = "";
+  combo.numbers.forEach((n, idx) => {
+    const ball = document.createElement("span");
+    ball.className = "ball" + (reducedMotion ? "" : " pop");
+    ball.style.animationDelay = (idx * 60) + "ms";
+    ball.textContent = n;
+    element.appendChild(ball);
   });
+  const plus = document.createElement("span");
+  plus.className = "plus";
+  plus.setAttribute("aria-hidden", "true");
+  plus.textContent = "+";
+  element.appendChild(plus);
+  combo.stars.forEach((s, idx) => {
+    const ball = document.createElement("span");
+    ball.className = "ball star" + (reducedMotion ? "" : " pop");
+    ball.style.animationDelay = ((5 + idx) * 60) + "ms";
+    ball.innerHTML = STAR_SVG + "<span>" + s + "</span>";
+    element.appendChild(ball);
+  });
+  element.setAttribute("aria-label",
+    "Números " + combo.numbers.join(", ") + ", estrellas " + combo.stars.join(" y "));
 }
 
-document.getElementById("generateBtn").addEventListener("click", () => {
-  currentStrategy = document.querySelector('input[name="strategy"]:checked').value;
+function regenerate() {
   currentCombinations = generateTwo(currentStrategy);
-  renderGenerated();
+  renderCombo(document.getElementById("combo-1"), currentCombinations[0]);
+  renderCombo(document.getElementById("combo-2"), currentCombinations[1]);
+  document.getElementById("copied-msg").textContent = "";
+}
+
+document.querySelectorAll(".strategy").forEach((button) => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".strategy").forEach((b) => b.setAttribute("aria-pressed", "false"));
+    button.setAttribute("aria-pressed", "true");
+    currentStrategy = button.dataset.strategy;
+    regenerate();
+  });
+});
+
+document.getElementById("btn-generate").addEventListener("click", regenerate);
+
+document.getElementById("btn-copy").addEventListener("click", () => {
+  copyText(currentCombinations.map(combinationText).join("\n"), "Copiadas ✓");
+});
+
+document.querySelectorAll("[data-copy]").forEach((button) => {
+  button.addEventListener("click", () => {
+    copyText(combinationText(currentCombinations[Number(button.dataset.copy)]), "Copiada ✓");
+  });
 });
 
 /* ---------- Histórico público de jugadas ---------- */
@@ -354,10 +614,14 @@ function renderPublicHistory(sorteos) {
   const won = reviewed.reduce((sum, draw) =>
     sum + (Array.isArray(draw.combinaciones) ? draw.combinaciones : [])
       .reduce((s, combo) => s + (Number(combo.premio_eur) || 0), 0), 0);
+  const balance = won - spentReviewed;
 
   document.getElementById("sumSpent").textContent = formatMoney(spent);
   document.getElementById("sumWon").textContent = formatMoney(won);
-  document.getElementById("sumBalance").textContent = formatMoney(won - spentReviewed);
+  const balanceEl = document.getElementById("sumBalance");
+  balanceEl.textContent = formatMoney(balance);
+  balanceEl.classList.toggle("neg", balance < 0);
+  balanceEl.classList.toggle("pos", balance > 0);
   document.getElementById("sumDraws").textContent = String(draws.length);
 
   if (draws.length === 0) {
@@ -380,11 +644,11 @@ function renderPublicHistory(sorteos) {
     if (Number.isFinite(cost)) meta.push("Coste: " + formatMoney(cost));
 
     const badgeHtml = pending
-      ? '<p><span class="pending-badge">Pagada · pendiente del sorteo</span></p>'
+      ? '<span class="pill">Pagada · pendiente del sorteo</span>'
       : "";
     const winningHtml = (!pending && hasResult)
       ? '<div class="winning"><span class="label">Combinación ganadora</span>' +
-          ballsHtml(winning, winning) + "</div>"
+          ballsHtml(winning, null, true) + "</div>"
       : "";
 
     const combos = Array.isArray(draw.combinaciones) ? draw.combinaciones : [];
@@ -392,7 +656,7 @@ function renderPublicHistory(sorteos) {
       const numbers = asNumberList(combo.numeros);
       const stars = asNumberList(combo.estrellas);
       if (pending) {
-        return '<div class="play">' + ballsHtml({ numbers, stars }, null) + "</div>";
+        return '<div class="play">' + ballsHtml({ numbers, stars }, null, false) + "</div>";
       }
       let hitNumbers = Number(combo.aciertos_numeros);
       let hitStars = Number(combo.aciertos_estrellas);
@@ -410,18 +674,20 @@ function renderPublicHistory(sorteos) {
         ? '<span class="prize">Premio: ' + formatMoney(prize) + "</span>"
         : '<span class="prize none">Sin premio</span>';
       return '<div class="play">' +
-        ballsHtml({ numbers, stars }, hasResult ? winning : null) +
+        ballsHtml({ numbers, stars }, hasResult ? winning : null, true) +
         '<div class="right">' + category + prizeHtml + "</div>" +
       "</div>";
     }).join("");
 
-    return '<div class="draw">' +
-      "<h3>Sorteo del " + formatDate(String(draw.fecha)) + "</h3>" +
-      (meta.length ? '<p class="meta">' + meta.join(" · ") + "</p>" : "") +
-      badgeHtml +
+    return '<article class="draw' + (pending ? "" : " reviewed") + '">' +
+      '<div class="draw-head">' +
+        '<span class="date">' + formatDate(String(draw.fecha)) + "</span>" +
+        (meta.length ? '<span class="meta num">' + meta.join(" · ") + "</span>" : "") +
+        badgeHtml +
+      "</div>" +
       winningHtml +
       combosHtml +
-    "</div>";
+    "</article>";
   }).join("");
 }
 
@@ -439,18 +705,47 @@ async function loadPublicHistory() {
 
 /* ---------- Estadísticas ---------- */
 
-function chipsHtml(values, frequencies, cold) {
-  return values.map((v) =>
-    '<span class="chip' + (cold ? " cold" : "") + '">' + v + " <small>×" + frequencies[v] + "</small></span>").join("");
+function statRows(elementId, values, frequencies, cls) {
+  const element = document.getElementById(elementId);
+  const max = Math.max(...values.map((v) => frequencies[v]));
+  element.innerHTML = values.map((v) =>
+    '<div class="stat-row num">' +
+      '<span class="n ' + cls + '">' + v + "</span>" +
+      '<span class="bar-track"><span class="bar-fill ' + cls + '" style="width:' +
+        Math.round(frequencies[v] / max * 100) + '%"></span></span>' +
+      '<span class="v">' + frequencies[v] + " veces</span>" +
+    "</div>").join("");
 }
 
-document.getElementById("hotNumbers").innerHTML = chipsHtml(HOT_NUMBERS, NUMBER_FREQUENCY, false);
-document.getElementById("coldNumbers").innerHTML = chipsHtml(COLD_NUMBERS, NUMBER_FREQUENCY, true);
-document.getElementById("hotStars").innerHTML = chipsHtml(HOT_STARS, STAR_FREQUENCY, false);
-document.getElementById("coldStars").innerHTML = chipsHtml(COLD_STARS, STAR_FREQUENCY, true);
+statRows("hot-numbers", HOT_NUMBERS, NUMBER_FREQUENCY, "");
+statRows("cold-numbers", COLD_NUMBERS, NUMBER_FREQUENCY, "cold");
+statRows("hot-stars", HOT_STARS, STAR_FREQUENCY, "star gold");
+statRows("cold-stars", COLD_STARS, STAR_FREQUENCY, "cold");
 
 /* ---------- Arranque ---------- */
 
+(function countUpThreshold() {
+  const element = document.getElementById("threshold-amount");
+  const target = 30000000;
+  const format = (n) => n.toLocaleString("es-ES");
+  if (reducedMotion) {
+    element.textContent = format(target);
+    return;
+  }
+  let start = null;
+  const duration = 1300;
+  function step(timestamp) {
+    if (!start) start = timestamp;
+    const progress = Math.min((timestamp - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    element.textContent = format(Math.round(target * eased));
+    if (progress < 1) requestAnimationFrame(step);
+  }
+  element.textContent = "0";
+  requestAnimationFrame(step);
+})();
+
+regenerate();
 loadPublicHistory();
 </script>
 </body>

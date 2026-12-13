@@ -1,7 +1,7 @@
 # Euromillón con cabeza
 
-App web personal, sin dependencias (`index.html` + `historico.json`), para generar
-combinaciones de Euromillones con estadísticas históricas y mostrar el histórico
+App web personal (`index.html` + `historico.json`, tipografía Plus Jakarta Sans
+de Google Fonts), para generar combinaciones de Euromillones con estadísticas históricas y mostrar el histórico
 público de jugadas. Publicada en https://jjomusic.github.io/Euromillon/
 
 ## Qué hace
@@ -13,8 +13,9 @@ público de jugadas. Publicada en https://jjomusic.github.io/Euromillon/
   - **Fríos**: favorece los que menos han salido.
   - **Equilibrada**: pesos suavizados y rechazo de patrones muy jugados (todos
     los números de cumpleaños, secuencias largas, poca variedad de decenas).
-- Cada combinación se puede **copiar** y tiene un botón para jugarla en la web
-  oficial de [Loterías y Apuestas](https://www.loteriasyapuestas.es/es/jugar/euromillones).
+- Cada combinación se puede **copiar** (también las dos a la vez) y hay un
+  botón para jugar en la web oficial de
+  [Loterías y Apuestas](https://www.loteriasyapuestas.es/es/jugar/euromillones).
 - **Estadísticas históricas**: números y estrellas calientes y fríos.
 - **Histórico de jugadas** (solo lectura): carga `historico.json` y muestra el
   resumen (gastado, ganado, balance y sorteos jugados) y cada sorteo con su
