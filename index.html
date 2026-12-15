@@ -334,7 +334,7 @@
         <div id="cold-stars"></div>
       </div>
     </div>
-    <p class="stats-note">Datos de diciembre de 2026: 2.006 sorteos desde 2004 (estrellas desde 2016, cuando pasaron a ser 12). Sirven para elegir con criterio, no para predecir.</p>
+    <p class="stats-note">Estadísticas actualizadas hasta el sorteo del 15 de diciembre de 2026, sobre la base histórica de 2.006 sorteos desde 2004 (estrellas desde 2016, cuando pasaron a ser 12). Sirven para elegir con criterio, no para predecir.</p>
   </section>
 
   <section class="card" aria-labelledby="hist-titulo">
@@ -359,39 +359,41 @@
 "use strict";
 
 /*
-  Datos históricos de Euromillones (diciembre de 2026).
-  2.006 sorteos desde el 13 de febrero de 2004; estrellas (1-12) desde 2016.
-  Números más frecuentes: 44 (230), 23 (226), 42 (225), 10 (221), 17 (221),
-  19, 29, 37, 21, 50. Menos frecuentes: 22 (160), 33 (175), 46 (178), 18, 40, 43, 32.
-  Estrellas más frecuentes: 2, 3, 6, 12, 8. Menos frecuentes: 1, 4.
-  Al resto se le asignan frecuencias intermedias decrecientes entre esos extremos.
+  Datos históricos de Euromillones.
+  Base: diciembre de 2026, 2.006 sorteos desde el 13 de febrero de 2004
+  (estrellas 1-12 desde 2016), con frecuencias intermedias estimadas para
+  los números y estrellas sin dato exacto publicado.
+  Estadísticas actualizadas hasta el sorteo del 15 de diciembre de 2026
+  inclusive (11 · 19 · 25 · 43 · 50, estrellas 2 · 6), ya sumado abajo.
+  Mantenimiento: tras cada sorteo jugado, sumar +1 al contador de cada
+  número y estrella ganadores y actualizar la fecha de esta nota.
+  Las listas de calientes/fríos se derivan de estos contadores.
 */
-const NUMBER_FREQUENCY = (() => {
-  const known = {
-    44:230, 23:226, 42:225, 10:221, 17:221, 19:216, 29:215, 37:213, 21:212, 50:211,
-    22:160, 33:175, 46:178, 43:179, 40:180, 18:181, 32:183
-  };
-  const freq = {};
-  for (let n = 1; n <= 50; n++) {
-    // Frecuencia intermedia razonable (196-204) para los números sin dato exacto.
-    freq[n] = known[n] !== undefined ? known[n] : 200 + ((n * 37) % 9) - 4;
-  }
-  return freq;
-})();
+const NUMBER_FREQUENCY = {
+  1:197, 2:198, 3:199, 4:200, 5:201, 6:202, 7:203, 8:204, 9:196, 10:221,
+  11:199, 12:199, 13:200, 14:201, 15:202, 16:203, 17:221, 18:181, 19:217, 20:198,
+  21:212, 22:160, 23:226, 24:202, 25:204, 26:204, 27:196, 28:197, 29:215, 30:199,
+  31:200, 32:183, 33:175, 34:203, 35:204, 36:196, 37:213, 38:198, 39:199, 40:180,
+  41:201, 42:225, 43:180, 44:230, 45:196, 46:178, 47:198, 48:199, 49:200, 50:212
+};
 
-const STAR_FREQUENCY = (() => {
-  const known = { 2:206, 3:199, 6:190, 12:185, 8:183, 1:165, 4:158 };
-  const freq = {};
-  for (let s = 1; s <= 12; s++) {
-    freq[s] = known[s] !== undefined ? known[s] : 176 + ((s * 29) % 7) - 3;
-  }
-  return freq;
-})();
+const STAR_FREQUENCY = {
+  1:165, 2:207, 3:199, 4:158, 5:178, 6:191,
+  7:173, 8:183, 9:175, 10:176, 11:177, 12:185
+};
 
-const HOT_NUMBERS = [44, 23, 42, 10, 17, 19, 29, 37, 21, 50];
-const COLD_NUMBERS = [22, 33, 46, 18, 40, 43, 32];
-const HOT_STARS = [2, 3, 6, 12, 8];
-const COLD_STARS = [1, 4];
+function byFrequency(frequencies, descending) {
+  return Object.keys(frequencies)
+    .map(Number)
+    .sort((a, b) => descending
+      ? frequencies[b] - frequencies[a] || a - b
+      : frequencies[a] - frequencies[b] || a - b);
+}
+
+const HOT_NUMBERS = byFrequency(NUMBER_FREQUENCY, true).slice(0, 10);
+const COLD_NUMBERS = byFrequency(NUMBER_FREQUENCY, false).slice(0, 7);
+const HOT_STARS = byFrequency(STAR_FREQUENCY, true).slice(0, 5);
+const COLD_STARS = byFrequency(STAR_FREQUENCY, false).slice(0, 2);
 
 const PLAY_URL = "https://www.loteriasyapuestas.es/es/jugar/euromillones";
 
