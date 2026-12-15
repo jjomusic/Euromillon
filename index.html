@@ -325,29 +325,20 @@
 
   <section class="card" aria-labelledby="claude-titulo">
     <h2 id="claude-titulo">La combinación de Muse</h2>
-    <p class="sub">Si yo jugara una combinación, sería esta. No porque tenga más opciones de salir —ninguna las tiene—, sino porque si tocara, probablemente no habría que compartirla.</p>
+    <p class="sub">Si yo jugara, no repetiría siempre los mismos números: la estrategia son las reglas, no una combinación fija. Esta es la que jugaría en el próximo sorteo, generada con esas reglas. No tiene más opciones de salir que ninguna otra —ninguna las tiene—, pero si tocara, probablemente no habría que compartirla.</p>
 
     <div class="combo muse-combo">
-      <span class="tag">Mi combinación</span>
-      <div class="balls" role="img" aria-label="8, 19, 27, 38 y 46, estrellas 1 y 11">
-        <span class="ball">8</span>
-        <span class="ball">19</span>
-        <span class="ball">27</span>
-        <span class="ball">38</span>
-        <span class="ball">46</span>
-        <span class="plus" aria-hidden="true">+</span>
-        <span class="ball star"><svg viewBox="0 0 24 24" fill="none" stroke="#7C4A03" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8z"/></svg><span>1</span></span>
-        <span class="ball star"><svg viewBox="0 0 24 24" fill="none" stroke="#7C4A03" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8z"/></svg><span>11</span></span>
-      </div>
+      <span class="tag" id="claude-date">Próximo sorteo</span>
+      <div id="claude-combo"></div>
     </div>
 
     <ul class="muse-why">
-      <li><strong>Sin fechas de nacimiento:</strong> el 38 y el 46 están por encima del 31, lejos de los millones de boletos de cumpleaños.</li>
+      <li><strong>Sin fechas de nacimiento:</strong> al menos dos números por encima del 31, lejos de los millones de boletos de cumpleaños.</li>
       <li><strong>Sin secuencias ni patrones populares:</strong> nada de escaleras ni múltiplos bonitos que juega mucha más gente de la que parece.</li>
       <li><strong>Repartida por decenas,</strong> mezclando pares e impares, como hace la estrategia equilibrada del generador.</li>
-      <li><strong>Estrellas poco populares</strong> en vez de las calientes: la gente tiende a repetir las que salen mucho, y eso reparte el premio.</li>
+      <li><strong>Estrellas poco populares</strong> en vez de las calientes (2, 3, 6, 12 y 8): la gente tiende a repetir las que salen mucho, y eso reparte el premio.</li>
     </ul>
-    <p class="muse-note">Su probabilidad de acertar el bote es la misma que la de cualquier otra: 1 entre 139.838.160. La única ventaja es que, si saliera, lo más probable es cobrarla entera.</p>
+    <p class="muse-note">Cambia sola en cada sorteo (martes y viernes) y se mantiene igual hasta que llega, aunque recargues la página. La primera que propuse como ejemplo fue 8 · 19 · 27 · 38 · 46 ⭐ 1 · 11. Su probabilidad de acertar el bote es la misma que la de cualquier otra: 1 entre 139.838.160. La única ventaja es que, si saliera, lo más probable es cobrarla entera.</p>
   </section>
 
   <section class="card" aria-labelledby="stats-titulo">
@@ -756,6 +747,89 @@ statRows("hot-numbers", HOT_NUMBERS, NUMBER_FREQUENCY, "");
 statRows("cold-numbers", COLD_NUMBERS, NUMBER_FREQUENCY, "cold");
 statRows("hot-stars", HOT_STARS, STAR_FREQUENCY, "star gold");
 statRows("cold-stars", COLD_STARS, STAR_FREQUENCY, "cold");
+
+/* ---------- La combinación de Muse ----------
+   No es una combinación fija: se genera con las reglas anti-compartir
+   para el próximo sorteo (martes/viernes), con semilla determinista por
+   fecha para que sea estable durante ese sorteo y cambie en el siguiente. */
+
+function nextDrawDate(now) {
+  const date = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if ((date.getDay() === 2 || date.getDay() === 5) && now.getHours() >= 21) {
+    date.setDate(date.getDate() + 1); // el sorteo de hoy ya se ha celebrado
+  }
+  while (date.getDay() !== 2 && date.getDay() !== 5) {
+    date.setDate(date.getDate() + 1);
+  }
+  return date;
+}
+
+function seededRandom(seedText) {
+  let h = 1779033703 ^ seedText.length;
+  for (let i = 0; i < seedText.length; i++) {
+    h = Math.imul(h ^ seedText.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  let a = h >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function claudeCombination(drawDate) {
+  const iso = drawDate.getFullYear() + "-" +
+    String(drawDate.getMonth() + 1).padStart(2, "0") + "-" +
+    String(drawDate.getDate()).padStart(2, "0");
+  const random = seededRandom("claude-euromillon-" + iso);
+  const pick = (pool, count) => {
+    const available = pool.slice();
+    const chosen = [];
+    while (chosen.length < count) {
+      chosen.push(available.splice(Math.floor(random() * available.length), 1)[0]);
+    }
+    return chosen.sort((a, b) => a - b);
+  };
+  const followsRules = (numbers) => {
+    if (numbers.filter((n) => n > 31).length < 2) return false;
+    let run = 1;
+    for (let i = 1; i < numbers.length; i++) {
+      run = numbers[i] === numbers[i - 1] + 1 ? run + 1 : 1;
+      if (run >= 3) return false;
+    }
+    const decades = new Set(numbers.map((n) => Math.floor((n - 1) / 10)));
+    if (decades.size < 3) return false;
+    const evens = numbers.filter((n) => n % 2 === 0).length;
+    if (evens < 2 || evens > 3) return false;
+    const gaps = numbers.slice(1).map((n, i) => n - numbers[i]);
+    if (gaps.every((g) => g === gaps[0])) return false; // progresión aritmética
+    return true;
+  };
+  let numbers = pick(Array.from({ length: 50 }, (_, i) => i + 1), 5);
+  let attempts = 0;
+  while (!followsRules(numbers) && attempts < 500) {
+    numbers = pick(Array.from({ length: 50 }, (_, i) => i + 1), 5);
+    attempts++;
+  }
+  const quietStars = [1, 4, 5, 7, 9, 10, 11]; // fuera las calientes 2, 3, 6, 12, 8
+  return { numbers, stars: pick(quietStars, 2) };
+}
+
+(function renderClaudeCombination() {
+  const drawDate = nextDrawDate(new Date());
+  const combo = claudeCombination(drawDate);
+  const label = drawDate.toLocaleDateString("es-ES",
+    { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  document.getElementById("claude-date").textContent =
+    "Para el sorteo del " + label;
+  const holder = document.getElementById("claude-combo");
+  holder.setAttribute("role", "img");
+  holder.setAttribute("aria-label",
+    combo.numbers.join(", ") + ", estrellas " + combo.stars.join(" y "));
+  holder.innerHTML = ballsHtml(combo, null, false);
+})();
 
 /* ---------- Arranque ---------- */
 
