@@ -170,6 +170,12 @@
   .btn-ghost:hover{background:var(--lavender)}
   .copied{color:var(--green);font-weight:700;min-height:1.5em}
 
+  .muse-combo{border-color:#F5C66B;background:linear-gradient(180deg, rgba(245,158,11,.10), rgba(245,158,11,.03))}
+  .muse-why{margin:4px 0 0 20px;color:var(--muted)}
+  .muse-why li{margin-bottom:6px}
+  .muse-why strong{color:var(--ink)}
+  .muse-note{color:var(--muted);margin-top:12px}
+
   .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
   .stats-grid h3{font-size:1rem;font-weight:700;margin-bottom:12px}
   .stat-row{display:grid;grid-template-columns:44px 1fr 82px;align-items:center;gap:10px;margin-bottom:9px}
@@ -315,6 +321,33 @@
       </a>
       <span class="copied" id="copied-msg" role="status"></span>
     </div>
+  </section>
+
+  <section class="card" aria-labelledby="claude-titulo">
+    <h2 id="claude-titulo">La combinación de Muse</h2>
+    <p class="sub">Si yo jugara una combinación, sería esta. No porque tenga más opciones de salir —ninguna las tiene—, sino porque si tocara, probablemente no habría que compartirla.</p>
+
+    <div class="combo muse-combo">
+      <span class="tag">Mi combinación</span>
+      <div class="balls" role="img" aria-label="8, 19, 27, 38 y 46, estrellas 1 y 11">
+        <span class="ball">8</span>
+        <span class="ball">19</span>
+        <span class="ball">27</span>
+        <span class="ball">38</span>
+        <span class="ball">46</span>
+        <span class="plus" aria-hidden="true">+</span>
+        <span class="ball star"><svg viewBox="0 0 24 24" fill="none" stroke="#7C4A03" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8z"/></svg><span>1</span></span>
+        <span class="ball star"><svg viewBox="0 0 24 24" fill="none" stroke="#7C4A03" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8z"/></svg><span>11</span></span>
+      </div>
+    </div>
+
+    <ul class="muse-why">
+      <li><strong>Sin fechas de nacimiento:</strong> el 38 y el 46 están por encima del 31, lejos de los millones de boletos de cumpleaños.</li>
+      <li><strong>Sin secuencias ni patrones populares:</strong> nada de escaleras ni múltiplos bonitos que juega mucha más gente de la que parece.</li>
+      <li><strong>Repartida por decenas,</strong> mezclando pares e impares, como hace la estrategia equilibrada del generador.</li>
+      <li><strong>Estrellas poco populares</strong> en vez de las calientes: la gente tiende a repetir las que salen mucho, y eso reparte el premio.</li>
+    </ul>
+    <p class="muse-note">Su probabilidad de acertar el bote es la misma que la de cualquier otra: 1 entre 139.838.160. La única ventaja es que, si saliera, lo más probable es cobrarla entera.</p>
   </section>
 
   <section class="card" aria-labelledby="stats-titulo">
