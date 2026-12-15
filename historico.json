@@ -1,1 +1,1 @@
-{"sorteos":[{"bote_eur":17000000,"combinaciones":[{"estrellas":[2,6],"numeros":[12,13,17,31,45]}],"coste_eur":2.5,"estado":"pendiente","fecha":"2026-12-15"}]}
+{"sorteos": [{"fecha": "2026-12-15", "bote_eur": 17000000, "coste_eur": 2.5, "estado": "revisado", "resultado": {"numeros": [11, 19, 25, 43, 50], "estrellas": [2, 6]}, "combinaciones": [{"numeros": [12, 13, 17, 31, 45], "estrellas": [2, 6], "aciertos_numeros": 0, "aciertos_estrellas": 2, "premio_eur": 0}]}]}
