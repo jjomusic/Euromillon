@@ -324,12 +324,17 @@
   </section>
 
   <section class="card" aria-labelledby="claude-titulo">
-    <h2 id="claude-titulo">La combinación de Muse</h2>
-    <p class="sub">Si yo jugara, no repetiría siempre los mismos números: la estrategia son las reglas, no una combinación fija. Esta es la que jugaría en el próximo sorteo, generada con esas reglas. No tiene más opciones de salir que ninguna otra —ninguna las tiene—, pero si tocara, probablemente no habría que compartirla.</p>
+    <h2 id="claude-titulo">Las combinaciones de Muse</h2>
+    <p class="sub">Si yo jugara, no repetiría siempre los mismos números: la estrategia son las reglas, no una combinación fija. Estas son las dos que jugaría en el próximo sorteo, generadas con esas reglas y sin repetir números entre ellas. Son las que Muse propone por chat cuando el bote llega a 30 millones. No tienen más opciones de salir que ninguna otra —ninguna las tiene—, pero si tocaran, probablemente no habría que compartirlas.</p>
 
+    <p class="sub" id="claude-date">Próximo sorteo</p>
     <div class="combo muse-combo">
-      <span class="tag" id="claude-date">Próximo sorteo</span>
-      <div id="claude-combo"></div>
+      <span class="tag">Combinación 1 de Muse</span>
+      <div id="claude-combo-1"></div>
+    </div>
+    <div class="combo muse-combo">
+      <span class="tag">Combinación 2 de Muse</span>
+      <div id="claude-combo-2"></div>
     </div>
 
     <ul class="muse-why">
@@ -338,7 +343,7 @@
       <li><strong>Repartida por decenas,</strong> mezclando pares e impares, como hace la estrategia equilibrada del generador.</li>
       <li><strong>Estrellas poco populares</strong> en vez de las calientes (2, 3, 6, 12 y 8): la gente tiende a repetir las que salen mucho, y eso reparte el premio.</li>
     </ul>
-    <p class="muse-note">Cambia sola en cada sorteo (martes y viernes) y se mantiene igual hasta que llega, aunque recargues la página. La primera que propuse como ejemplo fue 8 · 19 · 27 · 38 · 46 ⭐ 1 · 11. Su probabilidad de acertar el bote es la misma que la de cualquier otra: 1 entre 139.838.160. La única ventaja es que, si saliera, lo más probable es cobrarla entera.</p>
+    <p class="muse-note">Cambian solas en cada sorteo (martes y viernes) y se mantienen iguales hasta que llega, aunque recargues la página. La primera que propuse como ejemplo fue 8 · 19 · 27 · 38 · 46 ⭐ 1 · 11. La probabilidad de acertar el bote de cada una es la misma que la de cualquier otra: 1 entre 139.838.160. La única ventaja es que, si saliera, lo más probable es cobrarla entera.</p>
   </section>
 
   <section class="card" aria-labelledby="stats-titulo">
@@ -748,10 +753,12 @@ statRows("cold-numbers", COLD_NUMBERS, NUMBER_FREQUENCY, "cold");
 statRows("hot-stars", HOT_STARS, STAR_FREQUENCY, "star gold");
 statRows("cold-stars", COLD_STARS, STAR_FREQUENCY, "cold");
 
-/* ---------- La combinación de Muse ----------
-   No es una combinación fija: se genera con las reglas anti-compartir
+/* ---------- Las combinaciones de Muse ----------
+   No son combinaciones fijas: se generan dos con las reglas anti-compartir
    para el próximo sorteo (martes/viernes), con semilla determinista por
-   fecha para que sea estable durante ese sorteo y cambie en el siguiente. */
+   fecha para que sean estables durante ese sorteo y cambien en el siguiente.
+   Son exactamente las que Muse propone por chat si el bote llega a
+   30 millones; entre las dos no se repite ningún número ni estrella. */
 
 function nextDrawDate(now) {
   const date = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -779,10 +786,22 @@ function seededRandom(seedText) {
   };
 }
 
-function claudeCombination(drawDate) {
+/* Combinaciones ya propuestas por chat para un sorteo concreto: mandan
+   sobre la semilla de ese día para que la web y el chat digan lo mismo.
+   El 22 de diciembre de 2026 Juanjo decidió jugar las que Muse le dio
+   esa mañana, antes de cerrar el círculo app-chat. */
+const CLAUDE_PROPOSED = {
+  "2026-12-22": [
+    { numbers: [10, 13, 19, 47, 50], stars: [8, 11] },
+    { numbers: [14, 26, 29, 36, 49], stars: [10, 12] }
+  ]
+};
+
+function claudeCombinations(drawDate) {
   const iso = drawDate.getFullYear() + "-" +
     String(drawDate.getMonth() + 1).padStart(2, "0") + "-" +
     String(drawDate.getDate()).padStart(2, "0");
+  if (CLAUDE_PROPOSED[iso]) return CLAUDE_PROPOSED[iso];
   const random = seededRandom("claude-euromillon-" + iso);
   const pick = (pool, count) => {
     const available = pool.slice();
@@ -807,28 +826,42 @@ function claudeCombination(drawDate) {
     if (gaps.every((g) => g === gaps[0])) return false; // progresión aritmética
     return true;
   };
-  let numbers = pick(Array.from({ length: 50 }, (_, i) => i + 1), 5);
-  let attempts = 0;
-  while (!followsRules(numbers) && attempts < 500) {
-    numbers = pick(Array.from({ length: 50 }, (_, i) => i + 1), 5);
-    attempts++;
-  }
   const quietStars = [1, 4, 5, 7, 9, 10, 11]; // fuera las calientes 2, 3, 6, 12, 8
-  return { numbers, stars: pick(quietStars, 2) };
+  const usedNumbers = new Set();
+  const usedStars = new Set();
+  const combinations = [];
+  for (let c = 0; c < 2; c++) {
+    const pool = Array.from({ length: 50 }, (_, i) => i + 1)
+      .filter((n) => !usedNumbers.has(n));
+    let numbers = pick(pool, 5);
+    let attempts = 0;
+    while (!followsRules(numbers) && attempts < 500) {
+      numbers = pick(pool, 5);
+      attempts++;
+    }
+    numbers.forEach((n) => usedNumbers.add(n));
+    const stars = pick(quietStars.filter((s) => !usedStars.has(s)), 2);
+    stars.forEach((s) => usedStars.add(s));
+    combinations.push({ numbers, stars });
+  }
+  return combinations;
 }
 
-(function renderClaudeCombination() {
+(function renderClaudeCombinations() {
   const drawDate = nextDrawDate(new Date());
-  const combo = claudeCombination(drawDate);
+  const combos = claudeCombinations(drawDate);
   const label = drawDate.toLocaleDateString("es-ES",
     { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   document.getElementById("claude-date").textContent =
     "Para el sorteo del " + label;
-  const holder = document.getElementById("claude-combo");
-  holder.setAttribute("role", "img");
-  holder.setAttribute("aria-label",
-    combo.numbers.join(", ") + ", estrellas " + combo.stars.join(" y "));
-  holder.innerHTML = ballsHtml(combo, null, false);
+  combos.forEach((combo, i) => {
+    const holder = document.getElementById("claude-combo-" + (i + 1));
+    holder.setAttribute("role", "img");
+    holder.setAttribute("aria-label",
+      "Combinación " + (i + 1) + " de Muse: " +
+      combo.numbers.join(", ") + ", estrellas " + combo.stars.join(" y "));
+    holder.innerHTML = ballsHtml(combo, null, false);
+  });
 })();
 
 /* ---------- Arranque ---------- */
